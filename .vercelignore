@@ -1,0 +1,8 @@
+# Vercel reads this file, not .gitignore, when publishing from this folder.
+node_modules
+.next
+.vercel
+.claude
+.env*
+.wickline-secret
+*.tsbuildinfo

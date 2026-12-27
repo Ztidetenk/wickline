@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+/* Obsidian surfaces, and only three accents: rising, falling and Ember. Spacing is on Tailwind's 4px grid. */
+@theme {
+  --color-app: #07080a;
+  --color-chrome: #0d0f13;
+  --color-panel: #13161c;
+  --color-raised: #1b1f26;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-edge: rgb(255 255 255 / 0.13);
+  --color-fg: #e6e8ec;
+  --color-muted: #8f96a6;
+  --color-bull: #00d084;
+  --color-bear: #f23645;
+  --color-ember: #f5a524;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --shadow-hud: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --animate-rise: rise 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --animate-view: view 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-shake: shake 0.42s ease-in-out;
+  --animate-tip: tip 0.16s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-pop: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-glow: glow 1.8s ease-in-out infinite;
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes view { from { opacity: 0; translate: 0 10px; } }
+  @keyframes shake { 20%, 60% { translate: -5px; } 40%, 80% { translate: 5px; } }
+  @keyframes tip { from { opacity: 0; scale: 0.86; } }
+  @keyframes pop { from { opacity: 0; scale: 0.6; } }
+  @keyframes glow { 50% { opacity: 0.35; } }
+}
+
+@layer base {
+html, body { height: 100%; }
+body {
+  background: var(--color-app);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+h1, h2, h3 { letter-spacing: -0.015em; }
+button, [role="button"], select, summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+button { transition: scale 0.45s var(--spring), translate 0.45s var(--spring), transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.16s, opacity 0.16s, filter 0.16s; }
+/* Wide rows would visibly shrink, so they opt out with .flat. */
+@media (hover: hover) { button:not(:disabled, .flat, [role]):hover { scale: 1.035; } }
+button:not(:disabled, .flat):active { scale: 0.93; transition-duration: 0.09s; }
+button.flat:not(:disabled):active { scale: 0.985; }
+:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+textarea:focus-visible, input:not([type="range"]):focus-visible { outline: none; }
+::selection { background: rgb(230 232 236 / 0.24); }
+* { scrollbar-width: thin; scrollbar-color: var(--color-edge) transparent; }
+input[type="range"] { accent-color: var(--color-fg); }
+/* The chart library's credit. It adds this rule itself, but the page's security policy only accepts styles from this file. */
+#tv-attr-logo { --fill: #d1d4dc; --stroke: #07080a; position: absolute; left: 10px; bottom: 10px; z-index: 3; width: 35px; height: 19px; opacity: 0.55; }
+dialog::backdrop { background: transparent; }
+}
+
+@utility tnum { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+@utility no-bar { scrollbar-width: none; }
+/* Elevated surfaces: panels over the chart, menus and dialogs. */
+@utility hud { background: var(--color-panel); border: 1px solid var(--color-line); box-shadow: var(--shadow-hud); }
+/* ---------- Motion ---------- */
+/* Every control answers the pointer itself. These use translate, scale and rotate, which add to a component's own transform
+   instead of replacing it, and which the browser can run without laying the page out again. */
+.lucide, .ember-mark, kbd, .coin { transition: rotate 0.5s var(--spring), scale 0.5s var(--spring), translate 0.5s var(--spring), opacity 0.16s; }
+[aria-expanded="true"] > .lucide-chevron-down { rotate: 180deg; }
+/* Rows lean towards the pointer. */
+.row > * { transition: translate 0.45s var(--spring), scale 0.45s var(--spring), rotate 0.45s var(--spring), opacity 0.16s, color 0.16s, background-color 0.16s, border-color 0.16s; }
+/* Boxes you type in. */
+.field { transition: border-color 0.18s, box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s; }
+.field:hover { border-color: var(--color-edge); }
+.field:focus, .field:focus-within { border-color: rgb(230 232 236 / 0.55); box-shadow: 0 0 0 3px rgb(230 232 236 / 0.09); }
+a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s; }
+a:hover, a:focus-visible { background-size: 100% 1px; }
+/* Menus and windows deal their contents in one after another. */
+.stagger > *, .stagger > [role="group"] > * { animation: view 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.stagger > :nth-child(2), .stagger > * > :nth-child(2) { animation-delay: 22ms; }
+.stagger > :nth-child(3), .stagger > * > :nth-child(3) { animation-delay: 44ms; }
+.stagger > :nth-child(4), .stagger > * > :nth-child(4) { animation-delay: 66ms; }
+.stagger > :nth-child(5), .stagger > * > :nth-child(5) { animation-delay: 88ms; }
+.stagger > :nth-child(6), .stagger > * > :nth-child(6) { animation-delay: 110ms; }
+.stagger > :nth-child(7), .stagger > * > :nth-child(7) { animation-delay: 132ms; }
+.stagger > :nth-child(n + 8), .stagger > * > :nth-child(n + 8) { animation-delay: 154ms; }
+.roll { display: inline-block; animation: roll 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.tick-up { animation: tick-up 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.tick-down { animation: tick-down 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.logo path { stroke-dasharray: 1; animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.logo path + path { animation-delay: 0.45s; animation-duration: 0.4s; }
+.ember-mark { transform-origin: 50% 90%; }
+@media (hover: hover) {
+  :is(button, a):not(:disabled):hover .lucide { scale: 1.16; }
+  :is(button, a):not(:disabled):hover :is(.lucide-x, .lucide-plus) { rotate: 90deg; }
+  :is(button, a):not(:disabled):hover .lucide-settings { rotate: 75deg; }
+  :is(button, a):not(:disabled):hover .lucide-history { rotate: -45deg; }
+  :is(button, a):not(:disabled):hover .lucide-search { rotate: -14deg; }
+  :is(button, a):not(:disabled):hover .lucide-chevrons-left { translate: -3px; }
+  :is(button, a):not(:disabled):hover :is(.lucide-arrow-up, .lucide-share-2) { translate: 0 -2px; }
+  :is(button, a):not(:disabled):hover .lucide-download { translate: 0 2px; }
+  :is(button, a):not(:disabled):hover .lucide-step-forward { translate: 2px; }
+  :is(button, a)[aria-expanded="false"]:hover .lucide-chevron-down { translate: 0 2px; }
+  button:not(:disabled):hover .lucide-trash-2 { animation: wiggle 0.45s ease-in-out; }
+  button:not(:disabled):hover .lucide-chart-spline path { stroke-dasharray: 48; animation: spline 0.75s ease-out; }
+  :is(button, article):hover .ember-mark { animation: flicker 0.7s ease-in-out; }
+  .row:hover > * { translate: 3px; }
+  :is(button, [role="option"]):hover .coin { animation: coin 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  button:hover kbd { translate: 0 -1px; border-color: var(--color-edge); }
+  button:active kbd { translate: 0 1px; }
+  .logo-host:hover .logo path { animation-name: draw-again; }
+}
+@keyframes roll { from { opacity: 0; translate: 0 70%; } }
+@keyframes tick-up { from { translate: 0 3px; color: var(--color-fg); } }
+@keyframes tick-down { from { translate: 0 -3px; color: var(--color-fg); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes draw-again { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes spline { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+@keyframes wiggle { 25% { rotate: -14deg; } 60% { rotate: 11deg; } }
+@keyframes flicker { 25% { scale: 0.92 1.16; } 50% { scale: 1.06 0.92; } 75% { scale: 0.97 1.08; } }
+@keyframes coin { from { transform: rotateY(-180deg); } }
+
+/* Stillness. The Animations switch in Wickline's settings (data-motion) wins over the computer's own setting. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) { :root:not([data-motion="on"]) & { @slot; } }
+  :root[data-motion="off"] & { @slot; }
+}
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="off"]) & { @slot; } }
+  :root[data-motion="on"] & { @slot; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="on"]) :where(*), :root:not([data-motion="on"]) :where(*)::before, :root:not([data-motion="on"]) :where(*)::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+  }
+}
+:root[data-motion="off"] :where(*), :root[data-motion="off"] :where(*)::before, :root[data-motion="off"] :where(*)::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+}
+
+/* Without animations nothing should jump either, so hovering only changes colour. */
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="on"]) :is(.lucide:not(.lucide-chevron-down), .row > *, kbd, .coin, .ember-mark, button):is(:hover, :hover *, :active) { translate: none; scale: none; rotate: none; } }
+:root[data-motion="off"] :is(.lucide:not(.lucide-chevron-down), .row > *, kbd, .coin, .ember-mark, button):is(:hover, :hover *, :active) { translate: none; scale: none; rotate: none; }
+
+/* LatticeLoader, from React Bits */
+@keyframes lattice-on { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 18%, 42% { opacity: var(--ll-peak); transform: scale(1); } 62% { opacity: var(--ll-idle); transform: scale(0.78); } }
+@keyframes lattice-on-45 { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 13%, 31% { opacity: var(--ll-peak); transform: scale(1); } 45% { opacity: var(--ll-idle); transform: scale(0.78); } }
+@keyframes lattice-on-35 { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 10%, 24% { opacity: var(--ll-peak); transform: scale(1); } 35% { opacity: var(--ll-idle); transform: scale(0.78); } }
+@keyframes lattice-on-25 { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 7%, 17% { opacity: var(--ll-peak); transform: scale(1); } 25% { opacity: var(--ll-idle); transform: scale(0.78); } }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="on"]) .ll-run { --ll-peak: 0.7; }
+  :root:not([data-motion="on"]) .ll-run > span { animation: none !important; opacity: 0.7; }
+  :root:not([data-motion="on"]) .ll-mark { transform: none !important; }
+  :root:not([data-motion="on"]) .ll-text { filter: none !important; }
+  :root:not([data-motion="on"]) .ll-root span { transition: none !important; }
+}
+:root[data-motion="off"] .ll-run { --ll-peak: 0.7; }
+:root[data-motion="off"] .ll-run > span { animation: none !important; opacity: 0.7; }
+:root[data-motion="off"] .ll-mark { transform: none !important; }
+:root[data-motion="off"] .ll-text { filter: none !important; }
+:root[data-motion="off"] .ll-root span { transition: none !important; }
+
+
+/* HoldButton, from React Bits */
+.hb-root{--hb-w:0px;--hb-h:0px;--hb-cycles:2;--hb-p:0}
+.hb-fill{clip-path:inset(0 calc((1 - var(--hb-p)) * (100% + 0.75 * var(--hb-wave)) - var(--hb-p) * 0.25 * var(--hb-wave)) 0 0)}
+.hb-root[data-direction=up] .hb-fill{clip-path:inset(calc((1 - var(--hb-p)) * (100% + 0.75 * var(--hb-wave)) - var(--hb-p) * 0.25 * var(--hb-wave)) 0 0 0)}
+.hb-crest{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='200' viewBox='0 0 20 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H10C18 8 18 25.3 10 33.3S2 58.7 10 66.7S18 92 10 100S2 125.3 10 133.3S18 158.7 10 166.7S2 192 10 200H0Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='200' viewBox='0 0 20 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H10C18 8 18 25.3 10 33.3S2 58.7 10 66.7S18 92 10 100S2 125.3 10 133.3S18 158.7 10 166.7S2 192 10 200H0Z'/%3E%3C/svg%3E");-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;-webkit-mask-size:var(--hb-wave) calc(var(--hb-h) * 2);mask-size:var(--hb-wave) calc(var(--hb-h) * 2);-webkit-mask-position-x:calc(-1 * var(--hb-wave) + var(--hb-p) * (var(--hb-w) + var(--hb-wave)));mask-position-x:calc(-1 * var(--hb-wave) + var(--hb-p) * (var(--hb-w) + var(--hb-wave)));-webkit-mask-position-y:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-h));mask-position-y:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-h))}
+.hb-root[data-direction=up] .hb-crest{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='20' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V10C12 2 38 2 50 10S88 18 100 10S138 2 150 10S188 18 200 10V20Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='20' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V10C12 2 38 2 50 10S88 18 100 10S138 2 150 10S188 18 200 10V20Z'/%3E%3C/svg%3E");-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:calc(var(--hb-w) * 2) var(--hb-wave);mask-size:calc(var(--hb-w) * 2) var(--hb-wave);-webkit-mask-position-x:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-w));mask-position-x:calc(-1 * var(--hb-p) * var(--hb-cycles) * var(--hb-w));-webkit-mask-position-y:calc(var(--hb-h) - var(--hb-p) * (var(--hb-h) + var(--hb-wave)));mask-position-y:calc(var(--hb-h) - var(--hb-p) * (var(--hb-h) + var(--hb-wave)))}
+@keyframes hb-pulse{from{opacity:1;box-shadow:0 0 0 0 color-mix(in srgb,var(--hb-fill) 55%,transparent)}to{opacity:0;box-shadow:0 0 0 14px color-mix(in srgb,var(--hb-fill) 0%,transparent)}}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="on"]) .hb-root {transform:none!important;transition:background-color 160ms ease,box-shadow var(--hb-release) ease!important}
+  :root:not([data-motion="on"]) .hb-fill {clip-path:inset(0)!important;opacity:0;transition:opacity var(--hb-release) ease!important}
+  :root:not([data-motion="on"]) .hb-crest {display:none}
+  :root:not([data-motion="on"]) .hb-root[data-phase=holding] .hb-fill, :root:not([data-motion="on"]) .hb-root[data-phase=done] .hb-fill {opacity:1;transition:opacity var(--hb-hold) linear!important}
+  :root:not([data-motion="on"]) .hb-pulse {animation:none!important}
+  :root:not([data-motion="on"]) .hb-label>span {transform:none!important;filter:none!important;transition:opacity 200ms ease!important}
+}
+:root[data-motion="off"] .hb-root {transform:none!important;transition:background-color 160ms ease,box-shadow var(--hb-release) ease!important}
+:root[data-motion="off"] .hb-fill {clip-path:inset(0)!important;opacity:0;transition:opacity var(--hb-release) ease!important}
+:root[data-motion="off"] .hb-crest {display:none}
+:root[data-motion="off"] .hb-root[data-phase=holding] .hb-fill, :root[data-motion="off"] .hb-root[data-phase=done] .hb-fill {opacity:1;transition:opacity var(--hb-hold) linear!important}
+:root[data-motion="off"] .hb-pulse {animation:none!important}
+:root[data-motion="off"] .hb-label>span {transform:none!important;filter:none!important;transition:opacity 200ms ease!important}
+
+/* ThoughtLine, from React Bits */
+@keyframes thought-line-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes thought-line-shimmer { to { background-position: -125% 0; } }
+
+/* GlideSelect, from React Bits */
+@keyframes gs-swap{from{opacity:.6}}
+
+/* ---------- Home page ---------- */
+/* The terminal fills the window and never scrolls. The home page is an ordinary page that does. */
+html:has(.home) { height: auto; }
+body:has(.home) { height: auto; overflow: visible; overflow-x: clip; }
+.home { font-size: 16px; }
+.home a { background-image: none; }
+.home section[id] { scroll-margin-top: 72px; }
+html:has(.home) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) { scroll-behavior: auto; } }
+html[data-motion="off"] { scroll-behavior: auto; }
+
+/* CircularCarousel, from React Bits */
+@keyframes circular-carousel-title { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes circular-carousel-leave { from { opacity: 1; } to { opacity: 0; } }
+@keyframes circular-carousel-reveal { from { opacity: 0; } to { opacity: 1; } }

@@ -141,7 +141,7 @@ function AccountMenu() {
         <button type="button" aria-label="Paper account" {...tip("Paper account")} aria-expanded={open} onClick={() => { toggle(); if (!open) { setLeaving(false); void whoAmI().then(setWho); } }}
           className="grid size-6 shrink-0 place-items-center rounded-full border border-line bg-white/5 text-muted hover:text-fg"><UserRound size={13} /></button>
       )}>
-      {() => (
+      {() => email && leaving ? <DeleteAccount key="leave" email={email} google={!!who.google} onBack={() => setLeaving(false)} /> : (
         <>
           {name && <MenuLabel>{name}</MenuLabel>}
           <dl className="grid grid-cols-2 gap-y-1.5 p-2 text-[13px]">
@@ -159,7 +159,7 @@ function AccountMenu() {
               <MenuRule />
               <p className="truncate px-2 py-1.5 text-[12px] text-muted" title={email}>{email}</p>
               <MenuItem onClick={() => void signOut().then(() => location.assign("/"))}>Sign out</MenuItem>
-              {leaving ? <DeleteAccount email={email} google={!!who.google} /> : <MenuItem onClick={() => setLeaving(true)}>Delete account</MenuItem>}
+              <MenuItem onClick={() => setLeaving(true)}>Delete account</MenuItem>
             </>
           )}
         </>
@@ -168,23 +168,30 @@ function AccountMenu() {
   );
 }
 
-/** Asks for the password again, so nobody can delete an account just by finding the page open. Google accounts must have just signed in. */
-function DeleteAccount({ email, google }: { email: string; google: boolean }) {
+/**
+ * Asks for the password again, so nobody can delete an account just by finding the page open. Google accounts must have just signed in.
+ * It takes the whole menu, because lower down a phone's keyboard covers the button.
+ */
+function DeleteAccount({ email, google, onBack }: { email: string; google: boolean; onBack: () => void }) {
   const [password, setPassword] = useState("");
   const [state, setState] = useState<{ busy?: boolean; error?: string }>({});
   return (
-    <form className="roll space-y-2 p-2" onSubmit={async (e) => {
+    <form className="roll w-full space-y-2 p-2" onSubmit={async (e) => {
       e.preventDefault();
       setState({ busy: true });
       const r = await askAccount({ action: "delete", ...(google ? {} : { password }) });
       if (r.error) setState({ error: r.error }); else location.assign("/");
     }}>
+      <p className="truncate text-[13px] font-medium" title={email}>Delete {email}</p>
       <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
       {google ? <p className="text-[12px] leading-snug text-muted">This deletes your Wickline account for good. Your Google account stays as it is.</p> : <label className="block text-[12px] leading-snug text-muted">Your password, to delete the account for good
-        <input type="password" autoFocus autoComplete="current-password" maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} className="field mt-1.5 w-full rounded-md border border-line bg-app px-2 py-1.5 text-[13px] text-fg" />
+        <input type="password" autoFocus enterKeyHint="go" autoComplete="current-password" maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} className="field mt-1.5 w-full rounded-md border border-line bg-app px-2 py-1.5 text-[13px] text-fg pointer-coarse:text-base" />
       </label>}
       {state.error && <p role="alert" className="text-[12px] leading-snug text-bear">{state.error}</p>}
-      <button disabled={(!google && !password) || state.busy} className="w-full rounded-md bg-bear/15 py-1.5 text-[13px] font-medium text-bear transition-[background-color,scale] hover:bg-bear/25 active:scale-[0.97] disabled:opacity-40">{state.busy ? "Deleting" : "Delete account"}</button>
+      <div className="flex gap-2">
+        <button type="button" onClick={onBack} disabled={state.busy} className="flex-1 rounded-md bg-white/5 py-1.5 text-[13px] transition-[background-color,scale] hover:bg-white/10 active:scale-[0.97] disabled:opacity-40 pointer-coarse:py-2.5">Cancel</button>
+        <button disabled={(!google && !password) || state.busy} className="flex-1 rounded-md bg-bear/15 py-1.5 text-[13px] font-medium text-bear transition-[background-color,scale] hover:bg-bear/25 active:scale-[0.97] disabled:opacity-40 pointer-coarse:py-2.5">{state.busy ? "Deleting" : "Delete"}</button>
+      </div>
     </form>
   );
 }

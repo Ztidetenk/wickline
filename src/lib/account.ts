@@ -9,9 +9,10 @@ export const NewPasswordSchema = z.string().min(MIN_PASSWORD, `Use at least ${MI
 export interface Account { on: boolean; email: string | null; google?: boolean }
 type Ask = { action: "signin" | "signup"; email: string; password: string } | { action: "reset"; email: string } | { action: "delete"; password?: string } | { action: "google" };
 
+/** Gives up after 30 seconds, so a dropped phone connection shows a message instead of waiting for ever. */
 export async function askAccount(body: Ask): Promise<{ error?: string; sent?: boolean; email?: string | null; go?: string }> {
   try {
-    const res = await fetch("/api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch("/api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30_000) });
     return await res.json();
   } catch { return { error: "Wickline's server can't be reached. Check your connection and try again." }; }
 }

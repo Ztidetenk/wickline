@@ -1,0 +1,5 @@
+Wickline is released under the MIT License (see LICENSE).
+
+The components in src/components/reactbits come from or are based on React Bits
+(https://reactbits.dev). They are not covered by Wickline's licence and stay
+under React Bits' own licence terms.
